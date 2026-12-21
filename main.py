@@ -44,20 +44,24 @@ ENTRY = (
 )
 
 
+MAX_CHARS = 180
+OUTPUT_TARGETS = (Path("/output/entry.txt"), Path("./entry.txt"))
+
+
 def validate(entry: str) -> str:
-    """Enforce the bounty rules: one line, at most 180 characters."""
+    """Enforce the bounty rules: one line, at most MAX_CHARS characters."""
     if not entry.strip():
         raise ValueError("entry must not be empty")
     if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be a single line")
-    if len(entry) > 180:
-        raise ValueError(f"entry is {len(entry)} chars, limit is 180")
+    if len(entry) > MAX_CHARS:
+        raise ValueError(f"entry is {len(entry)} chars, limit is {MAX_CHARS}")
     return entry
 
 
 def write_entry(entry: str) -> Path:
-    """Write to /output/entry.txt, falling back to ./entry.txt."""
-    for target in (Path("/output/entry.txt"), Path("./entry.txt")):
+    """Write to the first writable target in OUTPUT_TARGETS."""
+    for target in OUTPUT_TARGETS:
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(entry + "\n", encoding="utf-8")
